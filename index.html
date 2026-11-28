@@ -98,6 +98,9 @@ nav button[aria-selected="true"]{background:color-mix(in srgb,var(--accent) 14%,
 .scope{margin-top:12px;font-size:13px;color:var(--muted);text-align:center}
 .tag{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--muted);margin-left:8px;vertical-align:middle}
 .panel select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.toast-x{}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:528px;margin:0 auto;background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:12px;font-size:14px;line-height:1.4;z-index:5}
+#toast[hidden]{display:none}
 .note{font-size:12px;color:var(--muted);margin-top:16px;text-align:center}
 @media (prefers-reduced-motion:no-preference){.opt,.btn{transition:background .15s,border-color .15s}}
 </style>
@@ -112,6 +115,7 @@ nav button[aria-selected="true"]{background:color-mix(in srgb,var(--accent) 14%,
   <div class="scope" id="scope"></div>
   <main id="main"></main>
   <p class="note" id="note"></p>
+<div id="toast" role="status" hidden></div>
 </div>
 <nav><div class="in" role="tablist">
   <button role="tab" data-view="list" aria-selected="true">스쿼드</button>
@@ -142,7 +146,22 @@ const pool=()=>pos==='all'?words:words.filter(w=>(w.t||'o')===pos);
 const seedWords=()=>HSK1.map(mk);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
-function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+let zhVoice=null,toastT=null;
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},7000)}
+function pickVoice(){try{const v=speechSynthesis.getVoices();zhVoice=v.find(x=>x.lang==='zh-CN'||x.lang==='zh_CN')||v.find(x=>/^zh/i.test(x.lang))||null}catch(e){}}
+try{speechSynthesis.addEventListener('voiceschanged',pickVoice);pickVoice()}catch(e){}
+function speak(t){
+  try{
+    if(!('speechSynthesis' in window)){toast('이 기기는 음성 재생을 지원하지 않아요');return}
+    pickVoice();
+    if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(t);
+    u.lang='zh-CN';if(zhVoice)u.voice=zhVoice;u.rate=0.85;u.volume=1;
+    speechSynthesis.speak(u);
+    if(!zhVoice)toast('중국어 음성을 찾지 못했어요. 설정 > 손쉬운 사용 > 음성 콘텐츠 > 음성 > 중국어에서 음성을 내려받아 주세요');
+    else toast('소리가 안 나면 무음 스위치와 미디어 볼륨을 확인해 주세요');
+  }catch(e){toast('발음 재생에 실패했어요')}
+}
 
 function save(){
   clearTimeout(saveTimer);
