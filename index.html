@@ -105,6 +105,12 @@ nav button[aria-selected="true"]{background:color-mix(in srgb,var(--accent) 14%,
 .bigbtn{width:100%;margin-top:16px;padding:16px;font-size:18px;font-weight:700}
 .kind{font-size:12px;border-radius:6px;padding:2px 8px;border:1px solid var(--accent);color:var(--accent)}
 .kind.rev{border-color:var(--muted);color:var(--muted)}
+.chars{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.ch{border:1px solid var(--line);border-radius:8px;padding:4px 8px;display:inline-flex;gap:6px;align-items:baseline;background:var(--bg)}
+.ch b{font-family:var(--serif);font-size:17px}
+.ch i{font-style:normal;color:var(--muted);font-size:12px}
+.item .chars{grid-column:1/-1}
+.card .chars{justify-content:center}
 .scope[hidden]{display:none}
 .scope{margin-top:12px;font-size:13px;color:var(--muted);text-align:center}
 .tag{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--muted);margin-left:8px;vertical-align:middle}
@@ -174,6 +180,16 @@ function normalize(){
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
+const CH={"爱":"愛|사랑 애","八":"|여덟 팔","爸":"|아비 파","杯":"|잔 배","子":"|아들 자","北":"|북녘 북","京":"|서울 경","本":"|근본 본","不":"|아닐 불","客":"|손 객","气":"氣|기운 기","菜":"|나물 채","茶":"|차 차","吃":"|먹다","出":"|날 출","租":"|세낼 조","车":"車|수레 거·차","打":"|칠 타","电":"電|번개 전","话":"話|말씀 화","大":"|큰 대","的":"|조사: ~의, ~한","点":"點|점 점","脑":"腦|뇌 뇌","视":"視|볼 시","影":"|그림자 영","东":"東|동녘 동","西":"|서녘 서","都":"|모두 (한자: 도읍 도)","读":"讀|읽을 독","对":"對|대할 대 (맞다)","起":"|일어날 기","多":"|많을 다","少":"|적을 소","儿":"兒|아이 아","二":"|두 이","饭":"飯|밥 반","店":"|가게 점","飞":"飛|날 비","机":"機|틀 기","分":"|나눌 분","钟":"鐘|쇠북 종","高":"|높을 고","兴":"興|일 흥","个":"個|낱 개 (양사)","工":"|장인 공","作":"|지을 작","狗":"|개 구","汉":"漢|한수 한","语":"語|말씀 어","好":"|좋을 호","号":"號|이름 호","喝":"|마시다","和":"|화할 화 (~와)","很":"|매우 (부사)","后":"後|뒤 후","面":"|낯 면","回":"|돌아올 회","会":"會|모일 회 (~할 수 있다)","几":"幾|몇 기","家":"|집 가","叫":"|부르다","今":"|이제 금","天":"|하늘 천","九":"|아홉 구","开":"開|열 개","看":"|볼 간","见":"見|볼 견","块":"塊|덩어리 괴 (위안)","来":"來|올 래","老":"|늙을 로","师":"師|스승 사","了":"|조사: 완료·변화","冷":"|찰 랭","里":"裡|속 리","六":"|여섯 륙","妈":"媽|어미 마","吗":"嗎|조사: 의문","买":"買|살 매","猫":"貓|고양이 묘","没":"沒|빠질 몰 (없다)","关":"關|관계할 관","系":"係|맬 계","有":"|있을 유","米":"|쌀 미","名":"|이름 명","字":"|글자 자","明":"|밝을 명","哪":"|어느 (의문)","那":"|그·저 (지시)","呢":"|조사: ~는요?","能":"|능할 능","你":"|너 (2인칭)","年":"|해 년","女":"|계집 녀","朋":"|벗 붕","友":"|벗 우","漂":"|떠다닐 표","亮":"|밝을 량","苹":"蘋|사과의 앞 글자","果":"|열매 과","七":"|일곱 칠","前":"|앞 전","钱":"錢|돈 전","请":"請|청할 청","去":"|갈 거","热":"熱|더울 열","人":"|사람 인","认":"認|알 인","识":"識|알 식","三":"|석 삼","商":"|장사 상","上":"|윗 상","午":"|낮 오","谁":"誰|누구 수","什":"|무엇 (什么)","么":"麼|무엇 (什么)","十":"|열 십","时":"時|때 시","候":"|기후 후 (때)","是":"|이 시 (~이다)","书":"書|글 서","水":"|물 수","睡":"|잘 수","觉":"覺|깨달을 각 (睡觉: 잠)","说":"說|말씀 설","四":"|넉 사","岁":"歲|해 세","他":"|그 (3인칭)","她":"|그녀 (3인칭)","太":"|클 태","听":"聽|들을 청","同":"|한가지 동","学":"學|배울 학","喂":"|여보세요","我":"|나 (1인칭)","们":"們|들 문 (복수)","五":"|다섯 오","喜":"|기쁠 희","欢":"歡|기쁠 환","下":"|아래 하","雨":"|비 우","先":"|먼저 선","生":"|날 생","现":"現|나타날 현","在":"|있을 재","想":"|생각 상","小":"|작을 소","姐":"|누이 저","些":"|적을 사 (조금)","写":"寫|베낄 사 (쓰다)","谢":"謝|사례할 사","星":"|별 성","期":"|기약할 기","习":"習|익힐 습","校":"|학교 교","一":"|한 일","衣":"|옷 의","服":"|옷 복","医":"醫|의원 의","院":"|집 원","椅":"|의자 의","月":"|달 월","再":"|두 재 (다시)","怎":"|어찌 즘","样":"樣|모양 양","这":"這|이 (지시)","中":"|가운데 중","国":"國|나라 국","住":"|살 주","桌":"|탁자 탁","昨":"|어제 작","坐":"|앉을 좌","做":"|지을 주 (하다)","足":"|발 족","球":"|공 구","事":"|일 사","议":"議|의논할 의","咖":"|커피 (음역)","啡":"|커피 (음역)","旅":"|나그네 려","行":"|다닐 행","休":"|쉴 휴","息":"|쉴 식","韩":"韓|나라 이름 한","加":"|더할 가","油":"|기름 유"};
+function charsHtml(h){
+  const out=[];
+  for(const c of new Set(Array.from(h))){
+    const v=CH[c];if(!v)continue;
+    const i=v.indexOf('|'),tr=v.slice(0,i),tx=v.slice(i+1);
+    out.push(`<span class="ch"><b>${esc(c)}</b><i>${tr?'('+esc(tr)+') ':''}${esc(tx)}</i></span>`);
+  }
+  return out.length?`<div class="chars">${out.join('')}</div>`:'';
+}
 const mk=r=>({id:uid(),h:r[0],p:r[1],m:r[2],e:r[3],t:r[4]||'o',lvl:0});
 const POS={all:'전체',n:'명사',v:'동사',a:'형용사',o:'기타'};
 const EXTRA_POS={'吃饭':'v','足球':'n','同事':'n','会议':'n','咖啡':'n','好吃':'a','旅行':'v','休息':'v','韩国':'n','加油':'v'};
@@ -240,6 +256,7 @@ function itemsHtml(){
     <div class="acts"><button class="ib" data-act="say" data-id="${w.id}" aria-label="발음 듣기">🔊</button>
     <button class="ib ${pendingDel===w.id?'miss':''}" data-act="del" data-id="${w.id}" aria-label="삭제">${pendingDel===w.id?'정말?':'삭제'}</button></div>
     <div class="mn">${esc(w.m)}</div>
+    ${charsHtml(w.h)}
     ${w.e?`<div class="ex">${esc(w.e)}</div>`:''}
   </div>`).join('');
 }
@@ -308,7 +325,7 @@ function renderToday(){
       <div class="prog"><span class="kind ${isNew(w)?'':'rev'}">${isNew(w)?'새 단어':'복습'}</span><span>남은 카드 ${ts.queue.length}</span></div>
       <button class="card" data-act="tflip" aria-label="카드 뒤집기">
         <div class="big">${esc(w.h)}</div>
-        ${ts.flip?`<div class="pyb">${esc(w.p)}</div><div class="mnb">${esc(w.m)}</div>${w.e?`<div class="exb">${esc(w.e)}</div>`:''}`:`<div class="hint">탭해서 뜻 확인</div>`}
+        ${ts.flip?`<div class="pyb">${esc(w.p)}</div><div class="mnb">${esc(w.m)}</div>${charsHtml(w.h)}${w.e?`<div class="exb">${esc(w.e)}</div>`:''}`:`<div class="hint">탭해서 뜻 확인</div>`}
       </button>
       <div class="two">
         <button class="btn" data-act="say" data-id="${w.id}">🔊 발음</button>
@@ -357,7 +374,7 @@ function renderCards(){
     <div class="prog"><span>${fc.i+1} / ${fc.queue.length}</span><span>알아요 ${fc.known} · 몰라요 ${fc.miss}</span></div>
     <button class="card" data-act="flip" aria-label="카드 뒤집기">
       <div class="big">${esc(w.h)}</div>
-      ${fc.flip?`<div class="pyb">${esc(w.p)}</div><div class="mnb">${esc(w.m)}</div>${w.e?`<div class="exb">${esc(w.e)}</div>`:''}`:`<div class="hint">탭해서 뜻 확인</div>`}
+      ${fc.flip?`<div class="pyb">${esc(w.p)}</div><div class="mnb">${esc(w.m)}</div>${charsHtml(w.h)}${w.e?`<div class="exb">${esc(w.e)}</div>`:''}`:`<div class="hint">탭해서 뜻 확인</div>`}
     </button>
     <div class="two">
       <button class="btn" data-act="say" data-id="${w.id}">🔊 발음</button>
@@ -386,7 +403,7 @@ function renderQuiz(){
   const q=qz.qs[qz.i];
   $('#main').innerHTML=`
     <div class="prog"><span>${qz.i+1} / ${qz.qs.length}</span><span>정답 ${qz.score}</span></div>
-    <div class="card"><div class="big">${esc(q.h)}</div>${qz.pick!==null?`<div class="pyb">${esc(q.p)}</div>`:'<div class="hint">뜻을 고르세요</div>'}</div>
+    <div class="card"><div class="big">${esc(q.h)}</div>${qz.pick!==null?`<div class="pyb">${esc(q.p)}</div>${charsHtml(q.h)}`:'<div class="hint">뜻을 고르세요</div>'}</div>
     ${qz.pick===null?`<button class="btn" style="width:100%;margin-top:12px" data-act="say" data-id="${q.id}">🔊 발음 듣기</button>`:''}
     <div class="opts">${q.opts.map((o,k)=>{
       let c='opt';
