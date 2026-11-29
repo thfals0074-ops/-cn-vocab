@@ -87,13 +87,24 @@ h1{margin:0;font-family:var(--serif);font-size:22px;font-weight:700;text-wrap:ba
 .result{margin-top:16px;text-align:center}
 .result b{font-size:40px;font-variant-numeric:tabular-nums}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:8px 16px calc(8px + env(safe-area-inset-bottom))}
-nav .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+nav .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 nav button{border:0;background:transparent;padding:10px 0;border-radius:10px;color:var(--muted);font-weight:500}
 nav button[aria-selected="true"]{background:color-mix(in srgb,var(--accent) 14%,var(--surface));color:var(--accent);font-weight:700}
 .ptabs{display:flex;margin-top:12px;border-bottom:1px solid var(--line);overflow-x:auto}
 .ptab{flex:1 0 auto;border:0;background:transparent;padding:10px 12px;color:var(--muted);font-size:15px;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
 .ptab[aria-selected="true"]{color:var(--accent);font-weight:700;border-bottom-color:var(--accent)}
 .ptab small{font-variant-numeric:tabular-nums;margin-left:3px;font-size:12px}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.tbox{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+.tbox b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+.tbox span{font-size:12px;color:var(--muted)}
+.goal{margin-top:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.goal .bar{margin-top:8px;height:8px}
+.goal p{margin:0;font-size:14px}
+.goal small{color:var(--muted);font-size:12px}
+.bigbtn{width:100%;margin-top:16px;padding:16px;font-size:18px;font-weight:700}
+.kind{font-size:12px;border-radius:6px;padding:2px 8px;border:1px solid var(--accent);color:var(--accent)}
+.kind.rev{border-color:var(--muted);color:var(--muted)}
 .scope[hidden]{display:none}
 .scope{margin-top:12px;font-size:13px;color:var(--muted);text-align:center}
 .tag{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--muted);margin-left:8px;vertical-align:middle}
@@ -118,8 +129,9 @@ nav button[aria-selected="true"]{background:color-mix(in srgb,var(--accent) 14%,
 <div id="toast" role="status" hidden></div>
 </div>
 <nav><div class="in" role="tablist">
-  <button role="tab" data-view="list" aria-selected="true">스쿼드</button>
-  <button role="tab" data-view="cards" aria-selected="false">플래시카드</button>
+  <button role="tab" data-view="today" aria-selected="true">오늘</button>
+  <button role="tab" data-view="list" aria-selected="false">스쿼드</button>
+  <button role="tab" data-view="cards" aria-selected="false">카드</button>
   <button role="tab" data-view="quiz" aria-selected="false">퀴즈</button>
 </div></nav>
 
@@ -128,8 +140,37 @@ nav button[aria-selected="true"]{background:color-mix(in srgb,var(--accent) 14%,
 const HSK1=[["爱","ài","사랑하다","我爱我的家人。","v"],["八","bā","8(팔)","","o"],["爸爸","bàba","아빠","我爸爸是医生。","n"],["杯子","bēizi","컵","这个杯子很漂亮。","n"],["北京","Běijīng","베이징","我想去北京。","n"],["本","běn","권(책을 세는 단위)","这本书很好。","o"],["不客气","bú kèqi","천만에요","","o"],["不","bù","아니다, ~하지 않다","我不喝咖啡。","o"],["菜","cài","요리, 채소","这个菜很好吃。","n"],["茶","chá","차","我喜欢喝茶。","n"],["吃","chī","먹다","我想吃米饭。","v"],["出租车","chūzūchē","택시","我们坐出租车去。","n"],["打电话","dǎ diànhuà","전화를 걸다","我给妈妈打电话。","v"],["大","dà","크다","这个很大。","a"],["的","de","~의, ~한","这是我的书。","o"],["点","diǎn","시(時)","现在三点。","o"],["电脑","diànnǎo","컴퓨터","我在用电脑工作。","n"],["电视","diànshì","텔레비전","他在看电视。","n"],["电影","diànyǐng","영화","我们去看电影吧。","n"],["东西","dōngxi","물건","我去买东西。","n"],["都","dōu","모두, 다","我们都是学生。","o"],["读","dú","읽다","请你读一下。","v"],["对不起","duìbuqǐ","미안합니다","对不起，我来晚了。","o"],["多","duō","많다","人很多。","a"],["多少","duōshao","얼마, 몇","这个多少钱？","o"],["儿子","érzi","아들","他有一个儿子。","n"],["二","èr","2(이)","","o"],["饭店","fàndiàn","식당, 호텔","这个饭店很大。","n"],["飞机","fēijī","비행기","我坐飞机去中国。","n"],["分钟","fēnzhōng","분(分)","等我五分钟。","n"],["高兴","gāoxìng","기쁘다","认识你很高兴。","a"],["个","gè","개(가장 흔한 양사)","我有三个朋友。","o"],["工作","gōngzuò","일하다, 일","我在医院工作。","v"],["狗","gǒu","개","我家有一只狗。","n"],["汉语","Hànyǔ","중국어","我在学汉语。","n"],["好","hǎo","좋다","你好！","a"],["号","hào","일(날짜), 번호","今天五号。","n"],["喝","hē","마시다","我想喝水。","v"],["和","hé","~와","我和朋友去。","o"],["很","hěn","매우","我很高兴。","o"],["后面","hòumiàn","뒤","医院在学校后面。","n"],["回","huí","돌아가다","我回家。","v"],["会","huì","~할 수 있다, ~할 줄 안다","我会说一点儿汉语。","v"],["几","jǐ","몇","你几岁？","o"],["家","jiā","집, 가정","我在家。","n"],["叫","jiào","~라고 부르다","我叫金索敏。","v"],["今天","jīntiān","오늘","今天天气很好。","n"],["九","jiǔ","9(구)","","o"],["开","kāi","열다, 운전하다","请开门。","v"],["看","kàn","보다","我看书。","v"],["看见","kànjiàn","보이다","我看见他了。","v"],["块","kuài","위안(元, 구어)","三块钱。","o"],["来","lái","오다","你来我家吧。","v"],["老师","lǎoshī","선생님","老师很好。","n"],["了","le","~했다(완료·변화)","我吃了。","o"],["冷","lěng","춥다","今天很冷。","a"],["里","lǐ","안, ~속","书在包里。","n"],["六","liù","6(육)","","o"],["妈妈","māma","엄마","我妈妈在家。","n"],["吗","ma","~입니까?(의문)","你好吗？","o"],["买","mǎi","사다","我想买苹果。","v"],["猫","māo","고양이","这只猫很可爱。","n"],["没关系","méi guānxi","괜찮아요","","o"],["没有","méiyǒu","없다","我没有钱。","v"],["米饭","mǐfàn","쌀밥","我吃米饭。","n"],["名字","míngzi","이름","你叫什么名字？","n"],["明天","míngtiān","내일","明天见！","n"],["哪","nǎ","어느","你是哪国人？","o"],["哪儿","nǎr","어디","你在哪儿？","o"],["那","nà","그, 저, 그것","那是什么？","o"],["呢","ne","~는요?","你呢？","o"],["能","néng","~할 수 있다","你能来吗？","v"],["你","nǐ","너, 당신","你好！","o"],["年","nián","해, 년","今年是二〇二六年。","n"],["女儿","nǚ'ér","딸","她是我的女儿。","n"],["朋友","péngyou","친구","他是我朋友。","n"],["漂亮","piàoliang","예쁘다","你很漂亮。","a"],["苹果","píngguǒ","사과","我喜欢吃苹果。","n"],["七","qī","7(칠)","","o"],["前面","qiánmiàn","앞","商店在前面。","n"],["钱","qián","돈","我没有钱。","n"],["请","qǐng","~해 주세요, 청하다","请坐。","v"],["去","qù","가다","我去学校。","v"],["热","rè","덥다","今天很热。","a"],["人","rén","사람","他是中国人。","n"],["认识","rènshi","(사람을) 알다","很高兴认识你。","v"],["三","sān","3(삼)","","o"],["商店","shāngdiàn","상점","我去商店买东西。","n"],["上","shàng","위, 오르다","书在桌子上。","n"],["上午","shàngwǔ","오전","上午我工作。","n"],["少","shǎo","적다","人很少。","a"],["谁","shéi","누구","他是谁？","o"],["什么","shénme","무엇, 어떤","这是什么？","o"],["十","shí","10(십)","","o"],["时候","shíhou","때, 시간","你什么时候来？","n"],["是","shì","~이다","我是学生。","v"],["书","shū","책","我有很多书。","n"],["水","shuǐ","물","我想喝水。","n"],["水果","shuǐguǒ","과일","我喜欢吃水果。","n"],["睡觉","shuìjiào","자다","我十点睡觉。","v"],["说","shuō","말하다","你会说汉语吗？","v"],["四","sì","4(사)","","o"],["岁","suì","살(나이)","我三十岁。","o"],["他","tā","그","他是我朋友。","o"],["她","tā","그녀","她是老师。","o"],["太","tài","너무, 매우","太好了！","o"],["天气","tiānqì","날씨","今天天气很好。","n"],["听","tīng","듣다","我听音乐。","v"],["同学","tóngxué","학우, 동창","他是我同学。","n"],["喂","wéi","여보세요","喂，你好！","o"],["我","wǒ","나","我是韩国人。","o"],["我们","wǒmen","우리","我们一起去。","o"],["五","wǔ","5(오)","","o"],["喜欢","xǐhuan","좋아하다","我喜欢足球。","v"],["下","xià","아래, 내리다","桌子下面。","n"],["下午","xiàwǔ","오후","下午有会议。","n"],["下雨","xià yǔ","비가 오다","今天下雨。","v"],["先生","xiānsheng","~씨, 선생님(남성)","王先生，您好。","n"],["现在","xiànzài","지금","现在几点？","n"],["想","xiǎng","~하고 싶다, 생각하다","我想学汉语。","v"],["小","xiǎo","작다","这个很小。","a"],["小姐","xiǎojiě","아가씨, ~양","李小姐，您好。","n"],["些","xiē","몇몇, 약간","这些书。","o"],["写","xiě","쓰다","请写你的名字。","v"],["谢谢","xièxie","감사합니다","谢谢你！","o"],["星期","xīngqī","요일, 주","今天星期几？","n"],["学生","xuésheng","학생","我是学生。","n"],["学习","xuéxí","공부하다","我学习汉语。","v"],["学校","xuéxiào","학교","学校很大。","n"],["一","yī","1(일)","","o"],["一点儿","yìdiǎnr","조금","我会说一点儿。","o"],["衣服","yīfu","옷","这件衣服很漂亮。","n"],["医生","yīshēng","의사","他是医生。","n"],["医院","yīyuàn","병원","我在医院工作。","n"],["椅子","yǐzi","의자","椅子在桌子下。","n"],["有","yǒu","있다, 가지고 있다","我有一个朋友。","v"],["月","yuè","월(달)","十一月。","n"],["再见","zàijiàn","안녕히 가세요","明天见，再见！","o"],["在","zài","~에 있다, ~에서","我在家。","v"],["怎么","zěnme","어떻게","这个怎么说？","o"],["怎么样","zěnmeyàng","어때요","今天天气怎么样？","o"],["这","zhè","이, 이것","这是书。","o"],["中国","Zhōngguó","중국","我想去中国。","n"],["中午","zhōngwǔ","정오, 점심","中午吃饭。","n"],["住","zhù","살다, 묵다","我住在仁川。","v"],["桌子","zhuōzi","탁자, 책상","桌子上有书。","n"],["字","zì","글자","这个字怎么读？","n"],["昨天","zuótiān","어제","昨天很冷。","n"],["坐","zuò","앉다, 타다","请坐。","v"],["做","zuò","하다, 만들다","你做什么？","v"],["电话","diànhuà","전화","我的电话号码。","n"]];
 const LS='cn-vocab-v1';
 let showBackup=false,bkMsg='';
-let words=[],store=null,view='list',query='',showAdd=false,pendingDel=null,saveTimer=null;
-let fc=null,qz=null;
+let words=[],store=null,view='today',query='',showAdd=false,pendingDel=null,saveTimer=null;
+let fc=null,qz=null,ts=null;
+/* spaced repetition: lvl = box 0..5, due = day number (undefined = new word) */
+const IV=[0,1,3,7,14,30];
+const NEW_PER_DAY=10,REV_CAP=30;
+let stats={day:0,doneToday:0,newToday:0,last:0,streak:0};
+const todayNum=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)};
+const isNew=w=>w.due===undefined||w.due===null;
+function rollover(){const t=todayNum();if(stats.day!==t){stats.day=t;stats.doneToday=0;stats.newToday=0}}
+function curStreak(){const t=todayNum();return(stats.last===t||stats.last===t-1)?(stats.streak||0):0}
+function touchDay(){rollover();const t=todayNum();if(stats.last!==t){stats.streak=stats.last===t-1?(stats.streak||0)+1:1;stats.last=t}}
+const dueList=()=>{const t=todayNum();return words.filter(w=>!isNew(w)&&w.due<=t).sort((a,b)=>a.due-b.due)};
+const newList=()=>words.filter(isNew);
+const newQuota=()=>{rollover();return Math.max(0,NEW_PER_DAY-stats.newToday)};
+function grade(w,ok){
+  touchDay();const t=todayNum();
+  if(isNew(w))stats.newToday++;
+  if(ok){w.lvl=Math.min(5,(w.lvl||0)+1);w.due=t+IV[w.lvl];stats.doneToday++}
+  else{w.lvl=Math.max(0,(w.lvl||0)-2);w.due=t}
+  save();
+}
+function flagReview(id){const w=words.find(x=>x.id===id);if(!w||isNew(w))return;const t=todayNum();if(w.due>t){w.due=t;save()}}
+function normalize(){
+  const t=todayNum();let ch=false;
+  words.forEach(w=>{
+    if(typeof w.lvl!=='number'){w.lvl=0;ch=true}
+    if(isNew(w)&&w.lvl>0){w.due=t;ch=true}
+  });
+  rollover();
+  if(ch)save();
+}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -174,7 +215,7 @@ function speak(t){
 function save(){
   clearTimeout(saveTimer);
   saveTimer=setTimeout(()=>{
-    try{localStorage.setItem(LS,JSON.stringify(words));localStorage.setItem(LS+'-hsk1','1')}catch(e){}
+    try{localStorage.setItem(LS,JSON.stringify(words));localStorage.setItem(LS+'-hsk1','1');localStorage.setItem(LS+'-stats',JSON.stringify(stats))}catch(e){}
     if(store){try{const r=store.set({words,hsk1:true});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
   },400);
 }
@@ -244,6 +285,60 @@ function renderList(){
   }
 }
 
+/* today */
+function startToday(extra){
+  rollover();
+  const rev=dueList().slice(0,REV_CAP).map(w=>w.id);
+  const nw=newList().slice(0,extra?5:newQuota()).map(w=>w.id);
+  const ids=rev.concat(nw);
+  ts={queue:ids,flip:false,known:0,miss:0,total:ids.length};
+}
+function renderToday(){
+  rollover();
+  if(ts){
+    if(!ts.queue.length){
+      $('#main').innerHTML=`<div class="result"><p>오늘 학습 끝!</p><b>${ts.known} / ${ts.total}</b>
+        <p>틀린 횟수 ${ts.miss} · 연속 ${curStreak()}일째</p>
+        <button class="btn primary" data-act="tend">홈으로</button></div>`;
+      return;
+    }
+    const w=words.find(x=>x.id===ts.queue[0]);
+    if(!w){ts.queue.shift();renderToday();return}
+    $('#main').innerHTML=`
+      <div class="prog"><span class="kind ${isNew(w)?'':'rev'}">${isNew(w)?'새 단어':'복습'}</span><span>남은 카드 ${ts.queue.length}</span></div>
+      <button class="card" data-act="tflip" aria-label="카드 뒤집기">
+        <div class="big">${esc(w.h)}</div>
+        ${ts.flip?`<div class="pyb">${esc(w.p)}</div><div class="mnb">${esc(w.m)}</div>${w.e?`<div class="exb">${esc(w.e)}</div>`:''}`:`<div class="hint">탭해서 뜻 확인</div>`}
+      </button>
+      <div class="two">
+        <button class="btn" data-act="say" data-id="${w.id}">🔊 발음</button>
+        <button class="btn" data-act="tflip">${ts.flip?'앞면':'뒤집기'}</button>
+      </div>
+      ${ts.flip?`<div class="two"><button class="btn miss" data-act="tmiss">몰라요</button><button class="btn primary" data-act="tknow">알아요</button></div>`:''}`;
+    return;
+  }
+  const rev=dueList().length,nq=Math.min(newQuota(),newList().length);
+  const remain=rev+nq,done=stats.doneToday;
+  const pct=(done+remain)?Math.round(done/(done+remain)*100):100;
+  const t=todayNum();
+  const tmr=words.filter(w=>!isNew(w)&&w.due===t+1).length;
+  $('#main').innerHTML=`
+    <div class="tgrid">
+      <div class="tbox"><b>${curStreak()}일</b><span>연속 학습</span></div>
+      <div class="tbox"><b>${done}</b><span>오늘 완료한 단어</span></div>
+    </div>
+    <div class="goal">
+      <p>오늘 진행 <b>${pct}%</b></p>
+      <div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+      <p style="margin-top:10px">복습 <b>${rev}</b>개 · 새 단어 <b>${nq}</b>개</p>
+      <small>내일 복습 예정 ${tmr}개${rev>REV_CAP?` · 복습이 많아서 한 번에 ${REV_CAP}개씩 진행해요`:''}</small>
+    </div>
+    ${remain>0
+      ?`<button class="btn primary bigbtn" data-act="tstart">${done>0?'이어서 학습하기':'오늘 학습 시작'}</button>`
+      :`<div class="result"><p>오늘 할 일을 모두 끝냈어요</p></div>
+        ${newList().length?`<button class="btn bigbtn" data-act="textra">새 단어 5개 더 하기</button>`:''}`}`;
+}
+
 /* flashcards */
 function startCards(){
   const pl=shuffle(pool()).sort((a,b)=>a.lvl-b.lvl).slice(0,20);
@@ -299,20 +394,15 @@ function renderQuiz(){
     ${qz.pick!==null?`<div class="two"><button class="btn" data-act="say" data-id="${q.id}">🔊 발음</button><button class="btn primary" data-act="next">다음</button></div>`:''}`;
 }
 
-function bump(id,up){
-  const w=words.find(x=>x.id===id);if(!w)return;
-  w.lvl=up?Math.min(3,(w.lvl||0)+1):0;save();renderStats();
-}
-
 function renderAll(){
   renderStats();
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.view===view)));
-  if(view==='list')renderList();else{
+  if(view==='today')renderToday();else if(view==='list')renderList();else{
     if(view==='cards')renderCards();else renderQuiz();
   }
   const sc=$('#scope');
-  sc.textContent=view==='list'?'':`범위: ${POS[pos]} ${pool().length}개 · 단어장 탭에서 바꿀 수 있어요`;
-  sc.hidden=view==='list';
+  sc.textContent=(view==='list'||view==='today')?'':`범위: ${POS[pos]} ${pool().length}개 · 단어장 탭에서 바꿀 수 있어요`;
+  sc.hidden=(view==='list'||view==='today');
 }
 
 document.addEventListener('click',e=>{
@@ -325,29 +415,37 @@ document.addEventListener('click',e=>{
   if(a==='say'){const w=words.find(x=>x.id===id);if(w)speak(w.h)}
   else if(a==='toggleAdd'){showAdd=!showAdd;renderList()}
   else if(a==='backup'){
-    const txt=JSON.stringify(words);
+    const txt=JSON.stringify({v:2,words,stats});
     (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{bkMsg='백업이 복사됐어요. 메모 앱 같은 곳에 붙여 넣어 보관하세요 ('+words.length+'개)';renderList()}).catch(()=>{bkMsg='복사에 실패했어요. 다시 눌러 주세요';renderList()});
   }
   else if(a==='toggleRestore'){showBackup=!showBackup;bkMsg='';renderList()}
   else if(a==='restore'){
     try{
-      const arr=JSON.parse($('#rs').value);
+      const obj=JSON.parse($('#rs').value);
+      const arr=Array.isArray(obj)?obj:obj.words;
       if(!Array.isArray(arr)||!arr.length||!arr.every(w=>w&&w.h&&w.p&&w.m))throw 0;
-      words=arr.map(w=>({id:w.id||uid(),h:String(w.h),p:String(w.p),m:String(w.m),e:String(w.e||''),t:w.t||'o',lvl:+w.lvl||0}));
-      save();showBackup=false;bkMsg='불러왔어요 ('+words.length+'개)';renderAll();
+      words=arr.map(w=>{const o={id:w.id||uid(),h:String(w.h),p:String(w.p),m:String(w.m),e:String(w.e||''),t:w.t||'o',lvl:+w.lvl||0};if(w.due!==undefined&&w.due!==null)o.due=+w.due;return o});
+      if(!Array.isArray(obj)&&obj.stats&&typeof obj.stats==='object')stats=Object.assign({day:0,doneToday:0,newToday:0,last:0,streak:0},obj.stats);
+      normalize();save();showBackup=false;bkMsg='불러왔어요 ('+words.length+'개)';renderAll();
     }catch(err){bkMsg='백업 내용을 읽지 못했어요. 복사한 내용 전체를 붙여 넣었는지 확인해 주세요';renderList()}
   }
   else if(a==='del'){
     if(pendingDel===id){words=words.filter(w=>w.id!==id);pendingDel=null;save();renderAll()}
     else{pendingDel=id;$('#items').innerHTML=itemsHtml();setTimeout(()=>{if(pendingDel===id){pendingDel=null;if(view==='list'&&$('#items'))$('#items').innerHTML=itemsHtml()}},3000)}
   }
+  else if(a==='tstart'){startToday(false);renderToday()}
+  else if(a==='textra'){startToday(true);renderToday()}
+  else if(a==='tflip'){ts.flip=!ts.flip;renderToday()}
+  else if(a==='tknow'){const w=words.find(x=>x.id===ts.queue[0]);if(w){grade(w,true);ts.known++}ts.queue.shift();ts.flip=false;renderStats();renderToday()}
+  else if(a==='tmiss'){const w=words.find(x=>x.id===ts.queue[0]);if(w){grade(w,false);ts.miss++}const id=ts.queue.shift();if(w)ts.queue.splice(Math.min(3,ts.queue.length),0,id);ts.flip=false;renderStats();renderToday()}
+  else if(a==='tend'){ts=null;renderToday()}
   else if(a==='flip'){fc.flip=!fc.flip;renderCards()}
-  else if(a==='know'){bump(fc.queue[fc.i].id,true);fc.known++;fc.i++;fc.flip=false;renderCards()}
-  else if(a==='miss'){bump(fc.queue[fc.i].id,false);fc.miss++;fc.i++;fc.flip=false;renderCards()}
+  else if(a==='know'){fc.known++;fc.i++;fc.flip=false;renderCards()}
+  else if(a==='miss'){flagReview(fc.queue[fc.i].id);fc.miss++;fc.i++;fc.flip=false;renderCards()}
   else if(a==='restartCards'){fc=null;renderCards()}
   else if(a==='pick'){
     const k=+b.dataset.k,q=qz.qs[qz.i];qz.pick=k;
-    const ok=q.opts[k]===q.ans;if(ok)qz.score++;bump(q.id,ok);renderQuiz()
+    const ok=q.opts[k]===q.ans;if(ok)qz.score++;else flagReview(q.id);renderQuiz()
   }
   else if(a==='next'){qz.i++;qz.pick=null;renderQuiz()}
   else if(a==='restartQuiz'){qz=null;renderQuiz()}
@@ -363,7 +461,8 @@ async function init(){
   try{const r=localStorage.getItem(LS);if(r)words=JSON.parse(r);flagged=localStorage.getItem(LS+'-hsk1')==='1'}catch(e){}
   if(!Array.isArray(words)||!words.length){words=seedWords();flagged=true}
   else if(!flagged){mergeHsk1();flagged=true;save()}
-  fillPos();
+  try{const st=JSON.parse(localStorage.getItem(LS+'-stats')||'null');if(st&&typeof st==='object')stats=Object.assign(stats,st)}catch(e){}
+  fillPos();normalize();
   renderAll();
   try{
     if(window.claude&&claude.use){
