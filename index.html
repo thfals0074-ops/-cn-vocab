@@ -387,6 +387,7 @@ function renderQuiz(){
   $('#main').innerHTML=`
     <div class="prog"><span>${qz.i+1} / ${qz.qs.length}</span><span>정답 ${qz.score}</span></div>
     <div class="card"><div class="big">${esc(q.h)}</div>${qz.pick!==null?`<div class="pyb">${esc(q.p)}</div>`:'<div class="hint">뜻을 고르세요</div>'}</div>
+    ${qz.pick===null?`<button class="btn" style="width:100%;margin-top:12px" data-act="say" data-id="${q.id}">🔊 발음 듣기</button>`:''}
     <div class="opts">${q.opts.map((o,k)=>{
       let c='opt';
       if(qz.pick!==null){if(o===q.ans)c+=' right';else if(k===qz.pick)c+=' wrong'}
