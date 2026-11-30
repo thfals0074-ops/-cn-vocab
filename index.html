@@ -111,6 +111,27 @@ nav button[aria-selected="true"]{background:color-mix(in srgb,var(--accent) 14%,
 .ch i{font-style:normal;color:var(--muted);font-size:12px}
 .item .chars{grid-column:1/-1}
 .card .chars{justify-content:center}
+.seg{display:flex;gap:6px;margin-top:12px}
+.segb{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 0;color:var(--muted);font-size:14px}
+.segb[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);font-weight:700;background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.qhead{display:flex;justify-content:space-between;margin-top:16px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.qscore{color:var(--accent);font-weight:700}
+.qbar{height:8px;border-radius:4px;background:var(--line);margin-top:8px;overflow:hidden}
+.qbar i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.qcard{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px 16px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.qcard .big{font-family:var(--serif);font-size:52px;font-weight:700;line-height:1.2}
+.qcard .pyb{color:var(--accent);font-size:20px}
+.qcard .chars{justify-content:center}
+.qpill{font-size:13px;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface));border-radius:999px;padding:6px 14px}
+.qsay{border:0;border-radius:999px;background:var(--bg);padding:10px 18px;font-size:15px;font-weight:500}
+.opt{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px}
+.opt .num{flex:none;width:36px;height:36px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-weight:700;color:var(--muted)}
+.opt .otx{font-weight:500;font-size:17px}
+.opt.right .num{background:var(--accent);color:var(--accent-ink)}
+.opt.wrong .num{background:var(--miss);color:#fff}
+.qfb{text-align:center;font-weight:700;margin:12px 0 0}
+.qfb.ok{color:var(--accent)}
+.qfb.no{color:var(--miss)}
 .scope[hidden]{display:none}
 .scope{margin-top:12px;font-size:13px;color:var(--muted);text-align:center}
 .tag{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--muted);margin-left:8px;vertical-align:middle}
@@ -384,32 +405,50 @@ function renderCards(){
 }
 
 /* quiz */
+let optN=4;
+try{const v=+localStorage.getItem('cn-vocab-optn');if(v===4||v===5)optN=v}catch(e){}
 function startQuiz(){
-  if(pool().length<4){qz={few:true};return}
+  if(pool().length<optN||words.length<optN){qz={few:true};return}
   const qs=shuffle(pool()).slice(0,10).map(w=>{
-    const others=shuffle(words.filter(x=>x.id!==w.id&&x.m!==w.m)).slice(0,3).map(x=>x.m);
+    const seen=new Set([w.m]);
+    const cand=shuffle(words.filter(x=>x.id!==w.id));
+    const same=cand.filter(x=>x.t===w.t),diff=cand.filter(x=>x.t!==w.t);
+    const others=[];
+    for(const x of same.concat(diff)){if(others.length>=optN-1)break;if(seen.has(x.m))continue;seen.add(x.m);others.push(x.m)}
     return {id:w.id,h:w.h,p:w.p,ans:w.m,opts:shuffle([w.m,...others])};
   });
   qz={qs,i:0,pick:null,score:0};
 }
+function quizModeHtml(){
+  return `<div class="seg" role="group" aria-label="보기 개수">`+[4,5].map(n=>`<button class="segb" data-act="optn" data-n="${n}" aria-pressed="${optN===n}">${n}지선다</button>`).join('')+`</div>`;
+}
 function renderQuiz(){
   if(!qz)startQuiz();
-  if(qz.few){$('#main').innerHTML='<div class="empty">퀴즈는 단어가 4개 이상 필요해요</div>';return}
+  if(qz.few){$('#main').innerHTML=quizModeHtml()+`<div class="empty">${optN}지선다 퀴즈는 이 범위에 단어가 ${optN}개 이상 필요해요</div>`;return}
   if(qz.i>=qz.qs.length){
-    $('#main').innerHTML=`<div class="result"><p>풀타임 휘슬!</p><b>${qz.score} / ${qz.qs.length}</b>
+    const pct=Math.round(qz.score/qz.qs.length*100);
+    $('#main').innerHTML=`${quizModeHtml()}<div class="result"><p>풀타임 휘슬!</p><b>${qz.score} / ${qz.qs.length}</b><p>정답률 ${pct}%</p>
       <p><button class="btn primary" data-act="restartQuiz">새 퀴즈</button></p></div>`;
     return;
   }
-  const q=qz.qs[qz.i];
+  const q=qz.qs[qz.i],done=qz.pick!==null;
+  const prog=Math.round((qz.i+(done?1:0))/qz.qs.length*100);
   $('#main').innerHTML=`
-    <div class="prog"><span>${qz.i+1} / ${qz.qs.length}</span><span>정답 ${qz.score}</span></div>
-    <div class="card"><div class="big">${esc(q.h)}</div>${qz.pick!==null?`<div class="pyb">${esc(q.p)}</div>${charsHtml(q.h)}`:'<div class="hint">뜻을 고르세요</div>'}</div>
-    ${qz.pick===null?`<button class="btn" style="width:100%;margin-top:12px" data-act="say" data-id="${q.id}">🔊 발음 듣기</button>`:''}
+    ${quizModeHtml()}
+    <div class="qhead"><span>문제 ${qz.i+1} / ${qz.qs.length}</span><span class="qscore">점수: ${qz.score}</span></div>
+    <div class="qbar" aria-hidden="true"><i style="width:${prog}%"></i></div>
+    <div class="qcard">
+      <span class="qpill">다음 중국어 단어의 뜻은 무엇일까요?</span>
+      <div class="big">${esc(q.h)}</div>
+      ${done?`<div class="pyb">${esc(q.p)}</div>${charsHtml(q.h)}`:''}
+      <button class="qsay" data-act="say" data-id="${q.id}">🔊 발음 듣기</button>
+    </div>
     <div class="opts">${q.opts.map((o,k)=>{
       let c='opt';
-      if(qz.pick!==null){if(o===q.ans)c+=' right';else if(k===qz.pick)c+=' wrong'}
-      return `<button class="${c}" data-act="pick" data-k="${k}" ${qz.pick!==null?'disabled':''}>${esc(o)}</button>`}).join('')}</div>
-    ${qz.pick!==null?`<div class="two"><button class="btn" data-act="say" data-id="${q.id}">🔊 발음</button><button class="btn primary" data-act="next">다음</button></div>`:''}`;
+      if(done){if(o===q.ans)c+=' right';else if(k===qz.pick)c+=' wrong'}
+      return `<button class="${c}" data-act="pick" data-k="${k}" ${done?'disabled':''}><span class="num">${k+1}</span><span class="otx">${esc(o)}</span></button>`}).join('')}</div>
+    ${done?`<p class="qfb ${q.opts[qz.pick]===q.ans?'ok':'no'}">${q.opts[qz.pick]===q.ans?'정답이에요!':'오답이에요. 정답은 '+esc(q.ans)}</p>
+    <button class="btn primary bigbtn" style="margin-top:8px" data-act="next">${qz.i+1>=qz.qs.length?'결과 보기':'다음 문제'}</button>`:''}`;
 }
 
 function renderAll(){
@@ -465,6 +504,7 @@ document.addEventListener('click',e=>{
     const k=+b.dataset.k,q=qz.qs[qz.i];qz.pick=k;
     const ok=q.opts[k]===q.ans;if(ok)qz.score++;else flagReview(q.id);renderQuiz()
   }
+  else if(a==='optn'){optN=+b.dataset.n;try{localStorage.setItem('cn-vocab-optn',String(optN))}catch(e){}qz=null;renderQuiz()}
   else if(a==='next'){qz.i++;qz.pick=null;renderQuiz()}
   else if(a==='restartQuiz'){qz=null;renderQuiz()}
 });
